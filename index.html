@@ -1,488 +1,172 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Калькулятор эвакуатора — Челябинск и область</title>
-<style>
-  :root{
-    --bg:#0e0f12; --card:#171a1f; --muted:#9aa4b2; --accent:#4da3ff; --ok:#1db954; --danger:#ff6b6b; --line:#262b33;
-    --text:#e6edf3;
-  }
-  *{box-sizing:border-box}
-  body{
-    margin:0; padding:24px; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Noto Sans',sans-serif;
-    background:var(--bg); color:var(--text);
-  }
-  h1{font-size:24px; margin:0 0 12px}
-  .wrap{max-width:980px; margin:0 auto}
-  .grid{display:grid; grid-template-columns:1fr; gap:16px}
-  @media (min-width:900px){ .grid{ grid-template-columns: 1fr 1fr } }
-  .card{
-    background:linear-gradient(180deg, #181c22, #13161b); border:1px solid var(--line); border-radius:14px; padding:18px;
-    box-shadow:0 10px 30px rgba(0,0,0,.35);
-  }
-  label{display:block; font-weight:600; margin-bottom:8px}
-  select, input[type="number"], input[type="text"]{
-    width:100%; background:#0f1216; color:var(--text); border:1px solid var(--line);
-    border-radius:10px; padding:10px 12px; outline:none; font-size:14px;
-  }
-  select:focus, input:focus{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(77,163,255,.15) }
-  .muted{color:var(--muted); font-size:13px}
-  .row{display:flex; gap:12px; flex-wrap:wrap}
-  .opt{ background:#0f1216; border:1px solid var(--line); border-radius:10px; padding:10px 12px; cursor:pointer }
-  .opt input{ margin-right:8px }
-  .section-title{font-weight:700; margin-top:6px; margin-bottom:10px}
-  .total{
-    font-size:22px; font-weight:800; color:#fff; display:flex; align-items:center; justify-content:space-between;
-    padding:12px 14px; background:#0f1216; border:1px dashed var(--line); border-radius:12px; margin-top:10px
-  }
-  .pill{font-size:12px; padding:4px 8px; border-radius:99px; background:#11151a; border:1px solid var(--line); color:var(--muted)}
-  .warn{ color:#ffd166 }
-  .danger{ color:var(--danger) }
-  .ok{ color:var(--ok) }
-  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:12px }
-  .grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px }
-  .breakdown{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; font-size:13px; }
-  .line-item{ display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--line) }
-  .line-item:last-child{ border-bottom:none }
-  .hint{font-size:12px; color:var(--muted); margin-top:4px}
-  .footer{font-size:12px; color:var(--muted); margin-top:20px}
-  .example{font-size:13px; background:#101419; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:8px}
-  .seg{padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#0f1216}
-  .btn{display:inline-block; padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:#101419; color:#fff; cursor:pointer; text-decoration:none}
-  .btn:hover{ border-color:var(--accent) }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Презентация — LMX_gov</title>
+  <meta name="description" content="Онлайн-презентация LMX_gov — доступна на любых устройствах." />
+  <link rel="icon" href="data:,">
+  <style>
+    :root { --pad: clamp(8px, 2vw, 20px); --maxw: 1100px; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: #0b0d14; color: #fff; }
+    header, footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: var(--pad); max-width: var(--maxw); margin: 0 auto; }
+    header { position: sticky; top: 0; backdrop-filter: blur(8px); background: rgba(11,13,20,.7); z-index: 10; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .links a { color: #9ad1ff; text-decoration: none; border-bottom: 1px dashed rgba(154,209,255,.5); }
+    .links a:hover { border-bottom-style: solid; }
+    main { max-width: var(--maxw); margin: 0 auto; padding: var(--pad); }
+    #viewer { display: grid; gap: 16px; }
+    canvas { width: 100%; height: auto; display: block; background: #111; border-radius: 8px; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 8px 30px rgba(0,0,0,.5); }
+    .toolbar { display: none; gap: 8px; align-items: center; padding: var(--pad); background: #0f1320; border-radius: 10px; border: 1px solid rgba(255,255,255,.06); position: sticky; top: 56px; z-index: 5;}
+    .toolbar.live { display: flex; }
+    button, .btn { cursor: pointer; background: #1a3f66; color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; }
+    button:hover, .btn:hover { filter: brightness(1.1); }
+    .spacer { flex: 1; }
+    .meta { opacity: .7; font-size: .95rem; }
+    .fallback { margin-top: 8px; font-size: .95rem; opacity: .85; }
+    footer { opacity: .8; border-top: 1px solid rgba(255,255,255,.08); }
+    .iframe-wrap { width: 100%; height: calc(100vh - 180px); background:#111; border-radius:8px; overflow:hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 8px 30px rgba(0,0,0,.5); }
+    .iframe-wrap iframe { width: 100%; height: 100%; border: 0; display:block; }
+  </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Калькулятор эвакуатора</h1>
-    <div class="muted">Без розовых пони. Только цифры.</div>
-    <div class="grid" style="margin-top:16px">
-      <!-- LEFT: Inputs -->
-      <div class="card">
-        <div class="grid-2">
-          <div>
-            <label for="location">Населённый пункт</label>
-            <select id="location">
-              <option value="chel">Челябинск (без надбавки)</option>
-              <option value="zapad_km">Челябинск, район Западный / Вишнёвая горка / Привилегия и т.п. (50 ₽/км от Шершней)</option>
-              <option value="krasnoe_km">Красное Поле (50 ₽/км от Шершней)</option>
-              <option value="kopeysk">Копейск (+2 000 ₽)</option>
-              <option value="churilovo">Чурилово (+1 000 ₽)</option>
-              <option value="novosineglazovo">Новосинеглазово (+1 000 ₽)</option>
-              <option value="dolgoderevenskoe">Долгодеревенское (+2 000 ₽)</option>
-              <option value="kremenkul">Кременкуль (+1 500 ₽)</option>
-              <option value="shagol">Шагол (+500 ₽)</option>
-              <option value="chvvakush">ЧВВАКУШ (+500 ₽)</option>
-              <option value="poletaebo">Полетаево (+3 200 ₽)</option>
-              <option value="poletaebo1">Полетаево 1 (+3 400 ₽)</option>
-              <option value="poletaebo2">Полетаево 2 (+4 200 ₽)</option>
-              <option value="kaygorodovo">Кайгородово (+2 800 ₽)</option>
-              <option value="airport">Аэропорт (+1 500 ₽)</option>
-              <option value="korkino">Коркино (+4 000 ₽)</option>
-              <option value="other">Нет моего города в списке</option>
-            </select>
-          </div>
-          <div id="kmFromShershniWrap" style="display:none">
-            <label for="kmFromShershni">Сколько км (от Шершней)</label>
-            <input id="kmFromShershni" type="number" min="0" step="1" placeholder="Введите км, если выбрали Западный/Красное Поле" />
-            <div class="hint">Стоимость: 50 ₽ × км</div>
-          </div>
-        </div>
+  <header>
+    <div class="brand">📑 Презентация: <span>LMX_gov.pdf</span></div>
+    <nav class="links">
+      <a href="https://yourdomain.com" target="_blank" rel="noopener">На основной сайт</a>
+    </nav>
+  </header>
 
-        <div class="grid-2" style="margin-top:12px">
-          <div>
-            <label for="type">Вид эвакуатора</label>
-            <select id="type">
-              <option value="slide">Сдвижная платформа с лебёдкой</option>
-              <option value="kmu">Крано-манипулятор (КМУ)</option>
-              <option value="partial">Частичная погрузка (грузовой)</option>
-            </select>
-          </div>
-          <div id="kmToCheWrap" style="display:none">
-            <label for="kmToChe">Сколько км от вашего города до Челябинска?</label>
-            <input id="kmToChe" type="number" min="0" step="1" placeholder="Км до Челябинска" />
-            <div class="hint">Считается в обе стороны: 100 ₽ × км</div>
-          </div>
-        </div>
-
-        <div id="vehicleWrap" class="seg" style="margin-top:12px">
-          <div class="section-title">Какой транспорт нужно перевезти</div>
-          <div id="vehicleSlide" class="row">
-            <label class="opt"><input type="radio" name="vehicle" value="slide_<=2000" checked>Легковой до 2 000 кг — 3 000 ₽</label>
-            <label class="opt"><input type="radio" name="vehicle" value="slide_2000_2500">Легковой 2 000–2 500 кг — 4 000 ₽</label>
-            <label class="opt"><input type="radio" name="vehicle" value="slide_>2500">Легковой &gt; 2 500 кг — 5 000 ₽</label>
-            <label class="opt"><input type="radio" name="vehicle" value="slide_van">Микроавтобус (Газель/Фиат/Форд…) — 5 500 ₽</label>
-            <label class="opt"><input type="radio" name="vehicle" value="slide_spec">Спецтехника до 3 т (погрузчик/минитрактор) — 5 500 ₽</label>
-            <label id="vehicleSlideOblast" class="opt" style="display:none"><input type="radio" name="vehicle" value="slide_oblast">Эвакуация по Челябинской области — 3 000 ₽ + 100 ₽/км</label>
-          </div>
-
-          <div id="vehicleKmu" class="row" style="display:none">
-            <label class="opt"><input type="radio" name="vehicle" value="kmu_<=2000" checked>Легковой до 2 000 кг — 4 000 ₽</label>
-            <label class="opt"><input type="radio" name="vehicle" value="kmu_2000_2500">Легковой 2 000–2 500 кг — 5 000 ₽</label>
-            <label class="opt"><input type="radio" name="vehicle" value="kmu_>2500">Легковой &gt; 2 500 кг — 7 000 ₽</label>
-            <label id="vehicleKmuOblast" class="opt" style="display:none"><input type="radio" name="vehicle" value="kmu_oblast">Эвакуация по Челябинской области — 4 000 ₽ + 100 ₽/км</label>
-          </div>
-
-          <div id="vehiclePartial" class="row" style="display:none">
-            <div class="muted">Для частичной погрузки (грузовой) — <span class="warn">стоимость рассчитывает оператор</span>. Итог ниже покажет подсказку.</div>
-          </div>
-        </div>
-
-        <div class="seg" style="margin-top:12px">
-          <div class="section-title">Дополнительно</div>
-          <div class="row">
-            <label class="opt"><input type="checkbox" id="optComplexity">Сложность погрузки — 500 ₽</label>
-            <div class="opt">
-              <label style="font-weight:600; padding-bottom:6px; display:block">Заблокированы колёса</label>
-              <select id="wheels">
-                <option value="0" selected>0 колес</option>
-                <option value="1">1 колесо (+500 ₽)</option>
-                <option value="2">2 колеса (+1 000 ₽)</option>
-                <option value="3">3 колеса (+1 500 ₽)</option>
-                <option value="4">4 колеса (+2 000 ₽)</option>
-              </select>
-            </div>
-            <div class="opt">
-              <label style="font-weight:600; padding-bottom:6px; display:block" for="waitMin">Ожидание</label>
-              <input id="waitMin" type="number" min="0" step="30" placeholder="минуты (шаг 30)" />
-              <div class="hint">500 ₽ за каждые 30 минут</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="footer">
-          Подсказка: если выбран «Западный/Красное Поле», введите километраж. Если выбран «Нет моего города», а также опция «Эвакуация по области», введите км до Челябинска.
-        </div>
-      </div>
-
-      <!-- RIGHT: Output -->
-      <div class="card">
-        <div class="section-title">Итог</div>
-        <div class="total"><span>К оплате</span><span id="total">0 ₽</span></div>
-
-        <div class="section-title" style="margin-top:12px">Расшифровка</div>
-        <div id="breakdown" class="breakdown"></div>
-
-        <div class="example">
-          <div class="section-title">Проверка на примерах</div>
-          <div class="row">
-            <a class="btn" href="#" onclick="loadExample(1);return false;">Пример 1</a>
-            <a class="btn" href="#" onclick="loadExample(2);return false;">Пример 2</a>
-            <a class="btn" href="#" onclick="loadExample(3);return false;">Пример 3</a>
-            <a class="btn" href="#" onclick="loadExample(4);return false;">Пример 4</a>
-          </div>
-          <div class="hint" style="margin-top:8px">
-            Набор примеров из ТЗ: можно кликнуть и сверить сумму.
-          </div>
-        </div>
-      </div>
+  <main>
+    <div id="toolbar" class="toolbar" role="toolbar" aria-label="Навигация по презентации">
+      <button id="prevBtn" aria-label="Предыдущая страница">◀</button>
+      <span id="pageLabel" class="meta" aria-live="polite">Стр. <span id="pageNum">—</span> из <span id="pageCount">—</span></span>
+      <button id="nextBtn" aria-label="Следующая страница">▶</button>
+      <div class="spacer"></div>
+      <a class="btn" href="assets/LMX_gov.pdf" download>Скачать PDF</a>
     </div>
-  </div>
 
-<script>
-  const locationEl = document.getElementById('location');
-  const kmFromShershniWrap = document.getElementById('kmFromShershniWrap');
-  const kmFromShershniEl = document.getElementById('kmFromShershni');
-  const kmToCheWrap = document.getElementById('kmToCheWrap');
-  const kmToCheEl = document.getElementById('kmToChe');
+    <div id="viewer" aria-live="polite"></div>
+    <div id="iframeFallback" class="iframe-wrap" hidden>
+      <iframe src="assets/LMX_gov.pdf"></iframe>
+    </div>
 
-  const typeEl = document.getElementById('type');
-  const vehicleWrap = document.getElementById('vehicleWrap');
-  const vehicleSlide = document.getElementById('vehicleSlide');
-  const vehicleKmu = document.getElementById('vehicleKmu');
-  const vehiclePartial = document.getElementById('vehiclePartial');
-  const vehicleSlideOblast = document.getElementById('vehicleSlideOblast');
-  const vehicleKmuOblast = document.getElementById('vehicleKmuOblast');
+    <p class="fallback">Если страницы не загрузились, <a href="assets/LMX_gov.pdf" target="_blank" rel="noopener">откройте PDF напрямую</a>.</p>
+  </main>
 
-  const optComplexity = document.getElementById('optComplexity');
-  const wheelsEl = document.getElementById('wheels');
-  const waitMinEl = document.getElementById('waitMin');
+  <footer>
+    <div>© <span id="year"></span> Your Company</div>
+    <div><a class="links" href="https://yourdomain.com/contacts" target="_blank" rel="noopener">Контакты</a></div>
+  </footer>
 
-  const totalEl = document.getElementById('total');
-  const breakdownEl = document.getElementById('breakdown');
+  <!-- Сначала пробуем PDF.js, если не выйдет — включим iframe -->
+  <script>
+    const yearEl = document.getElementById("year");
+    yearEl.textContent = new Date().getFullYear();
 
-  const LOCATION_SURCHARGES = {
-    chel: 0,
-    kopeysk: 2000,
-    churilovo: 1000,
-    novosineglazovo: 1000,
-    dolgoderevenskoe: 2000,
-    kremenkul: 1500,
-    shagol: 500,
-    chvvakush: 500,
-    poletaebo: 3200,
-    poletaebo1: 3400,
-    poletaebo2: 4200,
-    kaygorodovo: 2800,
-    airport: 1500,
-    korkino: 4000
-  };
+    const url = "assets/LMX_gov.pdf";
+    const viewer = document.getElementById("viewer");
+    const toolbar = document.getElementById("toolbar");
+    const iframeWrap = document.getElementById("iframeFallback");
 
-  const VEHICLE_PRICES = {
-    slide: {
-      "slide_<=2000": 3000,
-      "slide_2000_2500": 4000,
-      "slide_>2500": 5000,
-      "slide_van": 5500,
-      "slide_spec": 5500,
-      "slide_oblast": 3000 // + per-km later
-    },
-    kmu: {
-      "kmu_<=2000": 4000,
-      "kmu_2000_2500": 5000,
-      "kmu_>2500": 7000,
-      "kmu_oblast": 4000 // + per-km later
+    // Функция включения фолбэка
+    function enableIframeFallback(reason) {
+      console.warn("PDF.js недоступен, включаем iframe. Причина:", reason);
+      viewer.innerHTML = "";
+      toolbar.classList.remove("live");
+      iframeWrap.hidden = false;
     }
-  };
 
-  function currentVehicleKey(){
-    const name = 'vehicle';
-    const checked = document.querySelector(`input[name="${name}"]:checked`);
-    return checked ? checked.value : null;
-  }
+    // Пробуем PDF.js
+    (async () => {
+      try {
+        // грузим библиотеку
+        const s = document.createElement("script");
+        s.src = "https://unpkg.com/pdfjs-dist@4.8.69/build/pdf.min.js";
+        s.onload = async () => {
+          try {
+            // Воркеры с другого домена часто блокируются — ловим и падаем в iframe
+            pdfjsLib.GlobalWorkerOptions.workerSrc = "https://unpkg.com/pdfjs-dist@4.8.69/build/pdf.worker.min.js";
 
-  function rub(n){
-    return new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
-  }
+            const pageNumEl = document.getElementById("pageNum");
+            const pageCountEl = document.getElementById("pageCount");
+            const prevBtn = document.getElementById("prevBtn");
+            const nextBtn = document.getElementById("nextBtn");
 
-  function showHideControls(){
-    // km from Shershni
-    const loc = locationEl.value;
-    kmFromShershniWrap.style.display = (loc === 'zapad_km' || loc === 'krasnoe_km') ? '' : 'none';
+            let pdfDoc = await pdfjsLib.getDocument(url).promise;
+            let currentPage = 1;
+            let canvases = [];
 
-    // oblast option visibility (only if "other" city)
-    const isOther = (loc === 'other');
-    vehicleSlideOblast.style.display = isOther ? '' : 'none';
-    vehicleKmuOblast.style.display = isOther ? '' : 'none';
-    kmToCheWrap.style.display = isOther ? '' : 'none';
+            function scaleForWidth(viewport, maxWidth) {
+              return Math.min(1.5, maxWidth / viewport.width);
+            }
+            function renderPage(num) {
+              const canvas = canvases[num - 1];
+              const ctx = canvas.getContext("2d");
+              pdfDoc.getPage(num).then(page => {
+                const baseViewport = page.getViewport({ scale: 1 });
+                const scale = scaleForWidth(baseViewport, viewer.clientWidth);
+                const viewport = page.getViewport({ scale });
+                canvas.height = viewport.height;
+                canvas.width  = viewport.width;
+                page.render({ canvasContext: ctx, viewport });
+                pageNumEl.textContent = String(num);
+              });
+            }
+            function renderAllPlaceholders() {
+              for (let i = 1; i <= pdfDoc.numPages; i++) {
+                const c = document.createElement("canvas");
+                c.setAttribute("data-page", i);
+                viewer.appendChild(c);
+                canvases.push(c);
+              }
+              pageCountEl.textContent = String(pdfDoc.numPages);
+            }
+            function renderVisible() {
+              const pagesToRender = new Set([currentPage, currentPage - 1, currentPage + 1].filter(n => n >= 1 && n <= pdfDoc.numPages));
+              pagesToRender.forEach(renderPage);
+            }
+            function scrollToPage(num) {
+              currentPage = Math.max(1, Math.min(num, pdfDoc.numPages));
+              const targetCanvas = canvases[currentPage - 1];
+              targetCanvas.scrollIntoView({ behavior: "smooth", block: "start" });
+              renderVisible();
+            }
+            function onResize() {
+              canvases.forEach((canvas, idx) => {
+                const num = idx + 1;
+                const ctx = canvas.getContext("2d");
+                const w = viewer.clientWidth;
+                if (w && canvas.width !== w) {
+                  pdfDoc.getPage(num).then(page => {
+                    const baseViewport = page.getViewport({ scale: 1 });
+                    const scale = scaleForWidth(baseViewport, viewer.clientWidth);
+                    const viewport = page.getViewport({ scale });
+                    canvas.height = viewport.height;
+                    canvas.width  = viewport.width;
+                    page.render({ canvasContext: ctx, viewport });
+                  });
+                }
+              });
+            }
 
-    // vehicle groups by type
-    const t = typeEl.value;
-    vehicleSlide.style.display = (t === 'slide') ? 'flex' : 'none';
-    vehicleKmu.style.display   = (t === 'kmu')   ? 'flex' : 'none';
-    vehiclePartial.style.display = (t === 'partial') ? '' : 'none';
+            renderAllPlaceholders();
+            scrollToPage(1);
+            window.addEventListener("resize", onResize);
+            prevBtn.addEventListener("click", () => scrollToPage(currentPage - 1));
+            nextBtn.addEventListener("click", () => scrollToPage(currentPage + 1));
 
-    // if type changed, ensure a valid vehicle radio is selected
-    const selector = t === 'slide' ? '#vehicleSlide input[type="radio"]' :
-                     t === 'kmu'   ? '#vehicleKmu input[type="radio"]' : null;
-    if (selector){
-      const radios = document.querySelectorAll(selector);
-      // if current checked doesn't exist in this group, default to first
-      const ck = currentVehicleKey();
-      const exists = Array.from(radios).some(r => r.value === ck);
-      if (!exists && radios.length){
-        radios[0].checked = true;
+            toolbar.classList.add("live");
+          } catch (e) {
+            enableIframeFallback(e && e.message);
+          }
+        };
+        s.onerror = () => enableIframeFallback("Не удалось загрузить pdf.js");
+        document.head.appendChild(s);
+      } catch (e) {
+        enableIframeFallback(e && e.message);
       }
-    }
-  }
-
-  function calc(){
-    showHideControls();
-    const items = [];
-
-    const loc = locationEl.value;
-    const t = typeEl.value;
-    const vehicleKey = currentVehicleKey();
-
-    if (t === 'partial'){
-      totalEl.textContent = '—';
-      breakdownEl.innerHTML = `
-        <div class="line-item"><span>Тип эвакуатора</span><span>Частичная погрузка (грузовой)</span></div>
-        <div class="line-item"><span class="danger">Стоимость рассчитывает оператор</span><span>—</span></div>
-      `;
-      return;
-    }
-
-    // Base: vehicle price
-    let base = VEHICLE_PRICES[t][vehicleKey] || 0;
-    if (!vehicleKey){
-      breakdownEl.innerHTML = '<div class="muted">Выберите транспорт.</div>';
-      totalEl.textContent = '0 ₽';
-      return;
-    }
-
-    // Location surcharge
-    let locAdd = 0;
-    if (loc === 'zapad_km' || loc === 'krasnoe_km'){
-      const km = Number(kmFromShershniEl.value || 0);
-      locAdd = 50 * Math.max(0, Math.floor(km));
-      items.push(['Надбавка: 50 ₽/км от Шершней', locAdd]);
-    } else if (loc === 'other'){
-      // no fixed surcharge here; handled via oblast option below if chosen
-      items.push(['Населённый пункт: другой (надбавка не применяется напрямую)', 0]);
-    } else {
-      locAdd = LOCATION_SURCHARGES[loc] || 0;
-      items.push(['Надбавка за населённый пункт', locAdd]);
-    }
-
-    // Oblast flow
-    let kmCost = 0;
-    if (vehicleKey === 'slide_oblast' || vehicleKey === 'kmu_oblast'){
-      const km = Number(kmToCheEl.value || 0);
-      const perKm = 100; // в обе стороны
-      kmCost = perKm * Math.max(0, Math.floor(km));
-      items.push(['Километраж по области (100 ₽ × км, в обе стороны)', kmCost]);
-      // base already equals подача (3 000/4 000)
-    } else {
-      // regular vehicle base item
-    }
-
-    // Extras
-    let extras = 0;
-    if (optComplexity.checked){ extras += 500; items.push(['Сложность погрузки', 500]); }
-    const wheels = Number(wheelsEl.value || 0);
-    const wheelPrice = wheels * 500;
-    if (wheelPrice > 0){ extras += wheelPrice; items.push([`Заблокировано колёс: ${wheels}`, wheelPrice]); }
-    const waitMin = Number(waitMinEl.value || 0);
-    if (waitMin > 0){
-      const blocks = Math.ceil(waitMin / 30);
-      const waitPrice = blocks * 500;
-      extras += waitPrice;
-      items.push([`Ожидание: ${waitMin} мин (${blocks} × 30 мин)`, waitPrice]);
-    }
-
-    // Build breakdown
-    const breakdown = [];
-    // context lines
-    breakdown.push(['Населённый пункт', locLabel(loc)]);
-    breakdown.push(['Тип эвакуатора', typeLabel(t)]);
-    breakdown.push(['Транспорт', vehicleLabel(vehicleKey)]);
-
-    breakdown.push(['—', '—']); // separator
-
-    let sum = 0;
-    const addLine = (label, amount) => breakdown.push([label, rub(amount)]);
-
-    addLine('База (транспорт/подача)', base); sum += base;
-    if (locAdd){ addLine('Надбавка за населённый пункт', locAdd); sum += locAdd; }
-    if (kmCost){ addLine('Пробег по области', kmCost); sum += kmCost; }
-    items.forEach(([label, val]) => { /* already included above */ });
-
-    if (extras){
-      addLine('Дополнительно', extras); sum += extras;
-    }
-
-    totalEl.textContent = rub(sum);
-
-    // Render breakdown nicely
-    const rows = [];
-    for (const [k,v] of breakdown){
-      if (k === '—'){
-        rows.push('<div class="line-item"><span></span><span></span></div>');
-      } else if (typeof v === 'string' && !v.endsWith('₽')){
-        rows.push(`<div class="line-item"><span>${k}</span><span class="pill">${v}</span></div>`);
-      } else {
-        rows.push(`<div class="line-item"><span>${k}</span><span>${v}</span></div>`);
-      }
-    }
-    breakdownEl.innerHTML = rows.join('');
-  }
-
-  function locLabel(v){
-    const map = {
-      chel:'Челябинск',
-      zapad_km:'Западный / Вишнёвая горка / Привилегия (по км)',
-      krasnoe_km:'Красное Поле (по км)',
-      kopeysk:'Копейск',
-      churilovo:'Чурилово',
-      novosineglazovo:'Новосинеглазово',
-      dolgoderevenskoe:'Долгодеревенское',
-      kremenkul:'Кременкуль',
-      shagol:'Шагол',
-      chvvakush:'ЧВВАКУШ',
-      poletaebo:'Полетаево',
-      poletaebo1:'Полетаево 1',
-      poletaebo2:'Полетаево 2',
-      kaygorodovo:'Кайгородово',
-      airport:'Аэропорт',
-      korkino:'Коркино',
-      other:'Нет в списке'
-    };
-    return map[v] || v;
-  }
-  function typeLabel(v){
-    return v==='slide' ? 'Сдвижная платформа с лебёдкой'
-      : v==='kmu' ? 'Крано-манипулятор (КМУ)'
-      : 'Частичная погрузка (грузовой)';
-  }
-  function vehicleLabel(k){
-    const map = {
-      "slide_<=2000":"Легковой до 2 000 кг — 3 000 ₽",
-      "slide_2000_2500":"Легковой 2 000–2 500 кг — 4 000 ₽",
-      "slide_>2500":"Легковой > 2 500 кг — 5 000 ₽",
-      "slide_van":"Микроавтобус — 5 500 ₽",
-      "slide_spec":"Спецтехника до 3 т — 5 500 ₽",
-      "slide_oblast":"Эвакуация по области — 3 000 ₽ + 100 ₽/км",
-      "kmu_<=2000":"Легковой до 2 000 кг — 4 000 ₽",
-      "kmu_2000_2500":"Легковой 2 000–2 500 кг — 5 000 ₽",
-      "kmu_>2500":"Легковой > 2 500 кг — 7 000 ₽",
-      "kmu_oblast":"Эвакуация по области — 4 000 ₽ + 100 ₽/км"
-    };
-    return map[k] || '—';
-  }
-
-  // Wire events
-  [locationEl, typeEl, kmFromShershniEl, kmToCheEl, optComplexity, wheelsEl, waitMinEl].forEach(el => {
-    el.addEventListener('input', calc);
-    el.addEventListener('change', calc);
-  });
-  document.querySelectorAll('#vehicleWrap input[type="radio"]').forEach(r => {
-    r.addEventListener('change', calc);
-  });
-
-  // Examples preloader
-  function setRadio(name, value){
-    const el = document.querySelector(`input[name="${name}"][value="${value}"]`);
-    if (el){ el.checked = true; }
-  }
-  function loadExample(n){
-    // Reset
-    locationEl.value = 'chel';
-    kmFromShershniEl.value = '';
-    typeEl.value = 'slide';
-    setRadio('vehicle', 'slide_<=2000');
-    optComplexity.checked = false;
-    wheelsEl.value = '0';
-    waitMinEl.value = '';
-
-    if (n === 1){
-      // Пример 1
-      locationEl.value = 'chel';
-      typeEl.value = 'slide';
-      setRadio('vehicle', 'slide_<=2000');
-      wheelsEl.value = '1';
-    }
-    if (n === 2){
-      // Пример 2
-      locationEl.value = 'kopeysk';
-      typeEl.value = 'kmu';
-      setRadio('vehicle', 'kmu_>2500');
-      optComplexity.checked = true;
-    }
-    if (n === 3){
-      // Пример 3
-      locationEl.value = 'other';
-      typeEl.value = 'slide';
-      showHideControls();
-      setRadio('vehicle', 'slide_oblast');
-      kmToCheEl.value = 50;
-    }
-    if (n === 4){
-      // Пример 4
-      locationEl.value = 'zapad_km';
-      kmFromShershniEl.value = 10;
-      typeEl.value = 'kmu';
-      setRadio('vehicle', 'kmu_<=2000');
-      wheelsEl.value = '2';
-    }
-    calc();
-  }
-
-  // initial
-  showHideControls();
-  calc();
-</script>
+    })();
+  </script>
 </body>
 </html>
